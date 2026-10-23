@@ -6,12 +6,8 @@ map('n', '<C-w>z', function()
     vim.cmd('wincmd _ | wincmd |')
 end, { desc = 'Maximize current window' })
 
--- NOTE: Disabled thoses binds since i'm using a mux
-map('t', '<C-w>h', [[<C-\><C-n><C-w>h]], { desc = 'Move to left window' })
-map('t', '<C-w>j', [[<C-\><C-n><C-w>j]], { desc = 'Move to bottom window' })
-map('t', '<C-w>k', [[<C-\><C-n><C-w>k]], { desc = 'Move to top window' })
-map('t', '<C-w>l', [[<C-\><C-n><C-w>l]], { desc = 'Move to right window' })
-map('t', '<C-w>q', [[<C-\><C-n>:q!<CR>]], { desc = 'Force quit terminal' })
+-- NOTE: No Terminal mode `<C-w>…` binds: they would hold the shell's own `<C-w>` (delete word)
+-- for 'timeoutlen'. Leave Terminal mode with `<C-\><C-n>`, then use the regular window keys.
 
 -- NOTE: `x` and not `v`, which also covers Select mode (snippet placeholders).
 -- `:!` filters whole lines, even for a charwise selection.
@@ -24,8 +20,8 @@ map('x', '<leader>bd', ':!base64 -d<CR>', { desc = 'Base64 Decode' })
 
 map('n', '<leader>n', function()
     Snacks.words.jump(vim.v.count1)
-end, { noremap = true, silent = true })
+end, { desc = 'Next LSP reference' })
 
 map('n', '<leader>p', function()
     Snacks.words.jump(-vim.v.count1)
-end, { noremap = true, silent = true })
+end, { desc = 'Previous LSP reference' })

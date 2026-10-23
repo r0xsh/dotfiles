@@ -25,12 +25,16 @@ vim.filetype.add { extension = { edi = 'edifact' } }
 autocmd({ 'VimEnter', 'WinEnter', 'BufWinEnter', 'WinLeave' }, {
     group = augroup('r0xshCursorLine'),
     desc = 'Show cursorline only in the current focused buffer',
-    pattern = '*',
     callback = function(args)
+        -- Floating windows (pickers, popups, plugin UIs) keep their own decorations
+        if vim.api.nvim_win_get_config(0).relative ~= '' then
+            return
+        end
+
         local enter_in_buffer = args.event ~= 'WinLeave'
         vim.wo[0][0].cursorline = enter_in_buffer
-        -- Terminals keep the decorations set on `TermOpen`
-        if vim.bo[args.buf].buftype ~= 'terminal' then
+        -- Terminals keep the decorations set on `TermOpen`, windows without numbers stay without
+        if vim.wo.number and vim.bo[args.buf].buftype ~= 'terminal' then
             vim.wo[0][0].relativenumber = enter_in_buffer
         end
     end,
@@ -94,23 +98,24 @@ autocmd({ 'FileType' }, {
 
             vim.ui.input({ prompt = 'Move/rename to:', default = original_file_path }, function(target_file_path)
                 if target_file_path and target_file_path ~= '' then
-                    local file_exists = vim.uv.fs_access(target_file_path, 'W')
-
-                    if not file_exists then
-                        vim.uv.fs_rename(original_file_path, target_file_path)
-
-                        Snacks.rename.on_rename_file(original_file_path, target_file_path)
-                    else
+                    if vim.uv.fs_stat(target_file_path) then
                         vim.notify(
                             "File '" .. target_file_path .. "' already exists! Skipping...",
                             vim.log.levels.ERROR
                         )
+                    else
+                        local ok, err = vim.uv.fs_rename(original_file_path, target_file_path)
+                        if ok then
+                            Snacks.rename.on_rename_file(original_file_path, target_file_path)
+                        else
+                            vim.notify('Rename failed: ' .. err, vim.log.levels.ERROR)
+                        end
                     end
 
                     -- Refresh netrw
                     vim.cmd(':Ex ' .. vim.b.netrw_curdir)
                 end
             end)
-        end, { remap = true, buffer = true })
+        end, { buffer = true, desc = 'Move/rename with LSP support' })
     end,
 })

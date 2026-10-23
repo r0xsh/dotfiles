@@ -63,6 +63,8 @@ install_lsp() {
     if download_config "$lang" "$temp"; then
         mv "$temp" "$target"
         echo "Successfully installed: $target"
+    else
+        rm -f "$temp"
     fi
 }
 
@@ -106,6 +108,8 @@ update_lsp() {
                 echo "Update applied to $target with $conflicts conflict(s): resolve the markers before restarting Neovim."
             fi
         fi
+    else
+        rm -f "$temp"
     fi
 }
 

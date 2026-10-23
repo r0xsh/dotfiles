@@ -33,7 +33,7 @@ require('vim.treesitter.query').add_predicate('is-mise?', function(_, _, bufnr, 
         or filepath:match('/%.config/mise/mise%.toml$') ~= nil
         or filepath:match('/%.config/mise/mise%.local%.toml$') ~= nil
         or filepath:match('/%.?mise/conf%.d/[^/]+%.toml$') ~= nil
-end, { force = true, all = false })
+end, { force = true })
 
 vim.pack.add { { src = pack.gh('nvim-treesitter/nvim-treesitter'), version = 'main' } }
 

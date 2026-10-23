@@ -1,4 +1,5 @@
 local M = require('r0xsh.modules.utils')
+local p = require('r0xsh.modules.profile').config
 
 local health = {}
 
@@ -27,6 +28,11 @@ end
 
 health.check = function()
     vim.health.start('lspmux')
+
+    if not (p.lsp.enabled and p.lsp.use_lspmux) then
+        vim.health.info('lspmux is disabled by the current profile, servers are spawned directly')
+        return
+    end
 
     local ok, msg = lspmux_healthcheck()
 

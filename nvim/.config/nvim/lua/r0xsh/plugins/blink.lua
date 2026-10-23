@@ -9,10 +9,7 @@ vim.pack.add { { src = gh('saghen/blink.cmp'), version = vim.version.range('1.*'
 local config = {
     keymap = { preset = 'default' },
     completion = {
-        documentation = {
-            auto_show = true,
-            window = { border = 'single' },
-        },
+        documentation = { auto_show = true },
         list = {
             max_items = 50,
             selection = { preselect = false, auto_insert = false },
@@ -32,14 +29,13 @@ local config = {
     sources = {
         default = { 'path', 'buffer' },
     },
-    fuzzy = { implementation = 'lua' },
+    fuzzy = { implementation = p.blink_fuzzy },
     cmdline = { enabled = false },
 }
 
 if p.lsp.enabled then
     table.insert(config.sources.default, 1, 'lsp')
     config.signature = { enabled = true, trigger = { show_on_insert = true } }
-    config.fuzzy.implementation = 'prefer_rust'
 end
 
 if p.enable_treesitter and p.lsp.enabled then

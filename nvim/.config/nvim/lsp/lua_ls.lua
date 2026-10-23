@@ -30,6 +30,8 @@ return {
             codeLens = { enable = false },
             format = { enable = false },
             hint = { enable = true, semicolon = 'Disable' },
+            -- Set by snacks.nvim, which is not in the workspace library
+            diagnostics = { globals = { 'Snacks' } },
             runtime = {
                 version = 'LuaJIT',
             },
