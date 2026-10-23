@@ -88,13 +88,19 @@ autocmd('VimEnter', {
     end,
 })
 
--- @see https://github.com/folke/snacks.nvim/blob/main/docs/rename.md#netrw-builtin-file-explorer
-autocmd({ 'FileType' }, {
-    pattern = { 'netrw' },
-    group = augroup('r0xshNetrwOnRename'),
-    callback = function()
-        vim.keymap.set('n', 'R', function()
-            local original_file_path = vim.b.netrw_curdir .. '/' .. vim.fn['netrw#Call']('NetrwGetWord')
+-- The builtin directory browser (`:h dir`) is read-only, so `r` is free (`R` reloads the listing).
+-- Each line is an entry name relative to the buffer name, directories end with `/`.
+-- @see https://github.com/folke/snacks.nvim/blob/main/docs/rename.md
+autocmd('FileType', {
+    pattern = 'directory',
+    group = augroup('r0xshDirOnRename'),
+    callback = function(args)
+        vim.keymap.set('n', 'r', function()
+            local name = vim.api.nvim_get_current_line():gsub('/$', ''):gsub('%z', '\n')
+            if name == '' then
+                return
+            end
+            local original_file_path = vim.fs.joinpath(vim.api.nvim_buf_get_name(args.buf), name)
 
             vim.ui.input({ prompt = 'Move/rename to:', default = original_file_path }, function(target_file_path)
                 if target_file_path and target_file_path ~= '' then
@@ -112,10 +118,11 @@ autocmd({ 'FileType' }, {
                         end
                     end
 
-                    -- Refresh netrw
-                    vim.cmd(':Ex ' .. vim.b.netrw_curdir)
+                    if vim.api.nvim_get_current_buf() == args.buf then
+                        vim.cmd.normal(vim.keycode('<Plug>(nvim-dir-reload)'))
+                    end
                 end
             end)
-        end, { buffer = true, desc = 'Move/rename with LSP support' })
+        end, { buffer = args.buf, desc = 'Move/rename with LSP support' })
     end,
 })
