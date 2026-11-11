@@ -2,21 +2,21 @@ local wezterm = require('wezterm')
 local act = wezterm.action
 local M = {}
 
--- Clients whose remote side may run a vim that can't set IS_NVIM
-local remote_clients = { ssh = true, ['mosh-client'] = true }
+-- Programs that are a vim, or may run one over ssh/mosh, without setting IS_NVIM
+local vim_programs = { nvim = true, vim = true, ssh = true, ['mosh-client'] = true }
 
 local function is_vim(pane)
     return pane:get_user_vars().IS_NVIM == 'true'
 end
 
--- A remote vim is only a guess: a full-screen app under ssh/mosh.
+-- Without IS_NVIM it's a guess: a full-screen vim, or a full-screen app under ssh/mosh.
 -- A shell prompt is never on the alternate screen, so it never gets the keys.
-local function maybe_remote_vim(pane)
+local function maybe_vim(pane)
     if not pane:is_alt_screen_active() then
         return false
     end
     local process = pane:get_foreground_process_name() or ''
-    return remote_clients[process:match('[^/]*$')] == true
+    return vim_programs[process:match('[^/]*$')] == true
 end
 
 local function fingerprint(pane)
@@ -42,18 +42,18 @@ function M.cmd_w_action(key, wezterm_action, use_fingerprint)
             end
 
             -- 2. Shells, local TUIs, remote prompts -> native action, no keys sent
-            if not maybe_remote_vim(pane) then
+            if not maybe_vim(pane) then
                 win:perform_action(wezterm_action, pane)
                 return
             end
 
-            -- 3. Maybe vim over ssh -> forward, like a local vim
+            -- 3. A vim without IS_NVIM (over ssh, or no plugin) -> forward all the same
             if not use_fingerprint then
                 forward_to_vim(win, pane, key)
                 return
             end
 
-            -- 4. Navigation: a remote vim can't hand off at its edges, so let it try first
+            -- 4. Navigation: it can't hand off at its edges itself, so let it try first
             local before = fingerprint(pane)
             forward_to_vim(win, pane, key)
 
