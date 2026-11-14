@@ -35,7 +35,8 @@ return {
     default_cursor_style = 'BlinkingBlock',
     cursor_blink_rate = 850,
     hide_mouse_cursor_when_typing = true,
-    window_decorations = 'NONE',
+    -- window_decorations = 'NONE',
+    -- window_decorations = "TITLE | INTEGRATED_BUTTONS",
 
     -- Status
     status_update_interval = 5000,
