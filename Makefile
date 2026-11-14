@@ -1,4 +1,4 @@
-PACKAGES := nvim wezterm lspmux git zsh
+PACKAGES := nvim wezterm lspmux git zsh fastfetch
 
 STOW := stow --verbose --target=$(HOME)
 .PHONY: all unstow $(PACKAGES)

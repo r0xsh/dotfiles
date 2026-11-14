@@ -132,3 +132,9 @@ export ANDROID_SDK_ROOT=/opt/android-sdk
 
 alias vim=$EDITOR
 alias v=$EDITOR
+
+# Print a short system header when a terminal opens. Skipped when stdout is
+# not a terminal (scripts, tools sourcing this file) and inside nvim's :terminal.
+if [[ -t 1 && -z $NVIM ]] && (( ${+commands[fastfetch]} )); then
+  fastfetch
+fi
