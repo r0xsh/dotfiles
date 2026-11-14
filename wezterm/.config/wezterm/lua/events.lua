@@ -44,11 +44,27 @@ local function tab_title(tab_info)
     return tab_info.active_pane.title
 end
 
+-- Tabs opened in an ssh domain (right click on "+": `SSH:host`, `SSHMUX:host`)
+local function is_ssh(pane_info)
+    return (pane_info.domain_name or ''):match('^SSH') ~= nil
+end
+
 wezterm.on('format-tab-title', function(tab)
     local title = tab_title(tab)
     local zoomed = ' '
     if tab.active_pane.is_zoomed then
         zoomed = ' ' .. wezterm.nerdfonts.md_fullscreen .. ' '
     end
-    return zoomed .. title
+    if not is_ssh(tab.active_pane) then
+        return zoomed .. title
+    end
+
+    -- Mark ssh tabs with an icon in the theme's yellow. The title keeps the tab's own colors.
+    return {
+        { Text = zoomed },
+        { Foreground = { AnsiColor = 'Olive' } },
+        { Text = wezterm.nerdfonts.md_remote_desktop .. ' ' },
+        { Foreground = 'Default' },
+        { Text = title },
+    }
 end)
