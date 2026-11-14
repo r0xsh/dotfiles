@@ -18,6 +18,12 @@ map('x', '<leader>be', ":!tr -d '\\n' | base64 -w 0<CR>", { desc = 'Base64 Encod
 -- Decode: Standard decode
 map('x', '<leader>bd', ':!base64 -d<CR>', { desc = 'Base64 Decode' })
 
+-- Neovim 0.13 gave `<C-LeftMouse>` to multicursor. Bring back the previous behaviour:
+-- jump to the definition under the click (`g<LeftMouse>` is the surviving builtin for it,
+-- going through 'tagfunc', i.e. the LSP when one is attached). `<C-RightMouse>` jumps back.
+-- Multicursor stays available on `Q`.
+map('n', '<C-LeftMouse>', 'g<LeftMouse>', { desc = 'Go to definition at mouse click' })
+
 map('n', '<leader>n', function()
     Snacks.words.jump(vim.v.count1)
 end, { desc = 'Next LSP reference' })
