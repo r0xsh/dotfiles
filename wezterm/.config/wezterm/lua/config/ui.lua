@@ -14,11 +14,40 @@ end
 -- Initial colors for the first paint
 local initial_colors = scheme_for_appearance(wezterm.gui.get_appearance())
 
+-- Tell the Neovim panes about the new background. Neovim follows a terminal's theme-change
+-- notification (mode 2031), which WezTerm does not send. So send it the reply it gets when it asks
+-- for the background color at startup (OSC 11): it keeps listening for it and sets 'background'.
+local function report_background_to_nvim(colors)
+    local r, g, b = colors.background:lower():match('^#(%x%x)(%x%x)(%x%x)$')
+    if not r then
+        return
+    end
+    local report = ('\x1b]11;rgb:%s%s/%s%s/%s%s\x1b\\'):format(r, r, g, g, b, b)
+
+    for _, mux_window in ipairs(wezterm.mux.all_windows()) do
+        for _, tab in ipairs(mux_window:tabs()) do
+            for _, pane in ipairs(tab:panes()) do
+                -- IS_NVIM is set by smart-splits.nvim, also over ssh. The process name covers a local nvim without it.
+                local process = pane:get_foreground_process_name() or ''
+                if pane:get_user_vars().IS_NVIM == 'true' or process:match('[^/]*$') == 'nvim' then
+                    pane:send_text(report)
+                end
+            end
+        end
+    end
+end
+
 -- Auto-switch light/dark when the system appearance changes
 wezterm.on('window-config-reloaded', function(window)
-    window:set_config_overrides {
-        colors = scheme_for_appearance(wezterm.gui.get_appearance()),
-    }
+    local appearance = wezterm.gui.get_appearance()
+    local colors = scheme_for_appearance(appearance)
+    window:set_config_overrides { colors = colors }
+
+    -- This event also fires on plain config reloads and once per window: report only real changes
+    if wezterm.GLOBAL.appearance ~= appearance then
+        wezterm.GLOBAL.appearance = appearance
+        report_background_to_nvim(colors)
+    end
 end)
 
 return {
