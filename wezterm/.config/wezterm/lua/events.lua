@@ -36,35 +36,35 @@ end)
 --   window:toast_notification('wezterm', 'configuration reloaded!', nil, 4000)
 -- end)
 
-local function tab_title(tab_info)
-    local title = tab_info.tab_title
-    if title and #title > 0 then
-        return title
+-- The title set on the tab, else the title of its active pane
+local function tab_title(tab)
+    if tab.tab_title and tab.tab_title ~= '' then
+        return tab.tab_title
     end
-    return tab_info.active_pane.title
+    return tab.active_pane.title
 end
 
 -- Tabs opened in an ssh domain (right click on "+": `SSH:host`, `SSHMUX:host`)
-local function is_ssh(pane_info)
-    return (pane_info.domain_name or ''):match('^SSH') ~= nil
+local function is_ssh(pane)
+    return (pane.domain_name or ''):match('^SSH') ~= nil
 end
 
+-- " [zoom icon] [ssh icon] title"
 wezterm.on('format-tab-title', function(tab)
-    local title = tab_title(tab)
-    local zoomed = ' '
-    if tab.active_pane.is_zoomed then
-        zoomed = ' ' .. wezterm.nerdfonts.md_fullscreen .. ' '
-    end
-    if not is_ssh(tab.active_pane) then
-        return zoomed .. title
+    local pane = tab.active_pane
+    local items = { { Text = ' ' } }
+
+    if pane.is_zoomed then
+        table.insert(items, { Text = wezterm.nerdfonts.md_fullscreen .. ' ' })
     end
 
-    -- Mark ssh tabs with an icon in the theme's yellow. The title keeps the tab's own colors.
-    return {
-        { Text = zoomed },
-        { Foreground = { AnsiColor = 'Olive' } },
-        { Text = wezterm.nerdfonts.md_remote_desktop .. ' ' },
-        { Foreground = 'Default' },
-        { Text = title },
-    }
+    if is_ssh(pane) then
+        -- In the theme's yellow. What follows goes back to the tab's own colors.
+        table.insert(items, { Foreground = { AnsiColor = 'Olive' } })
+        table.insert(items, { Text = wezterm.nerdfonts.md_remote_desktop .. ' ' })
+        table.insert(items, { Foreground = 'Default' })
+    end
+
+    table.insert(items, { Text = tab_title(tab) })
+    return items
 end)
